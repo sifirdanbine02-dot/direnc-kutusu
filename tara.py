@@ -2,7 +2,7 @@ import json, datetime as dt
 from zoneinfo import ZoneInfo
 import yfinance as yf
 
-SOL, SAG, EN_FAZLA = 5, 5, 3   # indikatördeki ayarlarla aynı
+SOL, SAG, EN_FAZLA = 5, 5, 10   # indikatördeki ayarlarla aynı
 YAKIN = 3.0                    # "Dirence yakın" sınırı (%)
 
 def tara(kod, df, simdi):
