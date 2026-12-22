@@ -1,0 +1,43 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Direnç Kutusu</title>
+<style>
+body{margin:0;background:#f6f5f1;color:#17191c;font:15px system-ui,"Segoe UI",sans-serif}
+main{max-width:532px;margin:auto;padding:20px 12px}
+h1{font-size:22px;margin:0}small,.g{color:#6b6b66;font-size:13px}
+.s{display:flex;gap:6px;margin:8px 0}
+button,input{font:inherit;background:#fff;border:1px solid #d8d6cf;border-radius:10px;padding:10px}
+button{flex:1;cursor:pointer;font-size:13px}button.a{background:#0f6e56;color:#fff;border-color:#0f6e56}
+input{width:100%;box-sizing:border-box;padding:12px}
+.k{background:#fff;border:1px solid #d8d6cf;border-radius:14px;padding:14px;margin:10px 0;break-inside:avoid}
+.r{display:flex;justify-content:space-between;gap:8px;margin:4px 0}
+.y{color:#0f6e56}.e{display:inline-block;background:#fdf1cc;border-radius:8px;padding:3px 8px;font-size:12px;margin-right:6px}
+@media print{.s,input{display:none}}
+</style></head><body><main>
+<h1>Direnç Kutusu</h1><small id="z">Yükleniyor…</small>
+<div class="s" id="t"></div>
+<input id="q" placeholder="Hisse ara (örn. ASELS)">
+<div class="s" id="d"></div>
+<div class="s"><button onclick="print()">PDF olarak al</button></div>
+<div id="l"></div>
+</main><script>
+const TUR={kirilim:"▲ Yukarı kırıldı",kutuda:"Kutunun içinde",yakin:"Dirence yakın",tumu:"Tümü"};
+const AD={kirilim:"Kırılım",kutuda:"Kutuda",yakin:"Dirence yakın",tumu:"Tümü"};
+let veri,tur="kirilim",gun=7;
+const $=i=>document.getElementById(i), n=x=>x.toLocaleString("tr-TR",{minimumFractionDigits:2});
+function dugme(id,liste,secili,sec){$(id).innerHTML="";for(const[k,ad]of liste){const b=document.createElement("button");b.textContent=ad;if(k===secili)b.className="a";b.onclick=()=>{sec(k);ciz()};$(id).append(b)}}
+function ciz(){
+ if(!veri)return;
+ dugme("t",Object.entries(AD),tur,k=>tur=k);
+ dugme("d",[[1,"Bugün"],[7,"Son 7 gün"],[30,"Son 30 gün"],[999,"Tümü"]],gun,k=>gun=k);
+ $("d").style.display=tur==="kirilim"?"flex":"none";
+ const q=$("q").value.trim().toUpperCase();
+ const s=veri.liste.filter(x=>(tur==="tumu"||x.tur===tur)&&x.kod.includes(q)&&(x.tur!=="kirilim"||(new Date(veri.bugun)-new Date(x.tarih))/864e5<gun))
+  .sort((a,b)=>b.tarih.localeCompare(a.tarih)||a.kod.localeCompare(b.kod));
+ $("l").innerHTML=s.map(x=>`<div class="k"><div class="r"><b>${x.kod}</b><span class="y">${TUR[x.tur]}${x.onaysiz&&x.tur==="kirilim"?" · onay bekliyor":""}</span></div>
+ <div class="g">Tepe mumu: ${x.tepe}</div>
+ <div class="r"><span>Kutu <b>${n(x.alt)} – ${n(x.ust)}</b></span><span>Fiyat <b>${n(x.fiyat)}</b></span></div>
+ <div class="g">Son mum: ${x.tarih}</div>${x.tarih===veri.bugun?'<span class="e">BUGÜN</span>':""}</div>`).join("")||'<p class="g">Bu filtrede uyarı yok.</p>';
+}
+$("q").oninput=ciz;
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(v=>{veri=v;$("z").textContent=`Son güncelleme: ${v.guncelleme} · ${v.okunan}/${v.toplam} hisse`;ciz()}).catch(()=>$("z").textContent="Veri henüz yok. Actions taramasını çalıştır.");
+</script></body></html>
